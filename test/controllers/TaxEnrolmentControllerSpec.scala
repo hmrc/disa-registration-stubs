@@ -17,8 +17,8 @@
 package controllers
 
 import org.mockito.ArgumentMatchers.{any, eq => eqTo}
-import org.mockito.Mockito.{verify, verifyNoInteractions, when}
-import play.api.libs.json.{JsValue, Json}
+import org.mockito.Mockito.*
+import play.api.libs.json.*
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.auth.core.InsufficientEnrolments
@@ -303,6 +303,26 @@ class TaxEnrolmentControllerSpec extends BaseUnitSpec {
         contentAsString(result) shouldBe "Invalid request payload"
 
         verifyNoInteractions(mockRegistrationConnector)
+      }
+    }
+  }
+
+  "TaxEnrolmentController.checkGroupIdSubscription" should {
+
+    "return the succeeded subscription for the requested group" in {
+      running(fakeApplication()) {
+        authorisedUser()
+
+        val groupId = "groupId-state-succeeded"
+        val result  = route(app, FakeRequest(GET, s"/tax-enrolments/groups/$groupId/subscriptions")).get
+
+        status(result) shouldBe OK
+
+        val subscriptions = contentAsJson(result).as[Seq[JsObject]]
+        subscriptions.size                                  shouldBe 1
+        (subscriptions.head \ "groupIdentifier").as[String] shouldBe groupId
+        (subscriptions.head \ "state").as[String]           shouldBe "SUCCEEDED"
+        (subscriptions.head \ "errorResponse").toOption     shouldBe None
       }
     }
   }

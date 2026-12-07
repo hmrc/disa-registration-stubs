@@ -17,7 +17,7 @@
 package connectors
 
 import org.mockito.ArgumentMatchers.{any, eq => eqTo}
-import org.mockito.Mockito.{RETURNS_SELF, reset, verify, when}
+import org.mockito.Mockito.*
 import play.api.Application
 import play.api.http.Status.INTERNAL_SERVER_ERROR
 import play.api.inject.bind
@@ -25,7 +25,7 @@ import play.api.inject.guice.GuiceApplicationBuilder
 import uk.gov.hmrc.disaregistrationstubs.connectors.RegistrationConnector
 import uk.gov.hmrc.disaregistrationstubs.models.TaxEnrolmentCallbackRequest
 import uk.gov.hmrc.http.client.{HttpClientV2, RequestBuilder}
-import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps, UpstreamErrorResponse}
+import uk.gov.hmrc.http.*
 import utils.BaseUnitSpec
 
 import scala.concurrent.Future
@@ -51,7 +51,7 @@ class RegistrationConnectorSpec extends BaseUnitSpec {
   }
 
   private lazy val connector: RegistrationConnector =
-    app.injector.instanceOf[RegistrationConnector]
+    inject[RegistrationConnector]
 
   private val callbackUrl =
     "http://localhost:1201/disa-registration/callback/subscriptions"
