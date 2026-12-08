@@ -25,9 +25,10 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Application
+import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.DefaultAwaitTimeout
-import play.api.{Application, inject}
 import uk.gov.hmrc.auth.core.AuthConnector
 import uk.gov.hmrc.auth.core.retrieve.Credentials
 import uk.gov.hmrc.disaregistrationstubs.connectors.RegistrationConnector
@@ -44,7 +45,8 @@ abstract class BaseUnitSpec
     with ScalaFutures
     with MockitoSugar
     with DefaultAwaitTimeout
-    with GuiceOneAppPerSuite {
+    with GuiceOneAppPerSuite
+    with InjectorSupport {
 
   implicit val ec: ExecutionContext = scala.concurrent.ExecutionContext.Implicits.global
   implicit val hc: HeaderCarrier    = HeaderCarrier()
@@ -56,8 +58,8 @@ abstract class BaseUnitSpec
 
   override def fakeApplication(): Application = GuiceApplicationBuilder()
     .overrides(
-      inject.bind[AuthConnector].toInstance(mockAuthConnector),
-      inject.bind[RegistrationConnector].toInstance(mockRegistrationConnector)
+      bind[AuthConnector].toInstance(mockAuthConnector),
+      bind[RegistrationConnector].toInstance(mockRegistrationConnector)
     )
     .build()
 

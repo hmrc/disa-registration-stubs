@@ -14,7 +14,10 @@ lazy val microservice = Project("disa-registration-stubs", file("."))
 
 addCommandAlias("prePrChecks", "scalafmtCheckAll;scalafmtSbtCheck")
 
-addCommandAlias("precommit", ";scalafmtAll;scalafmtSbt;coverage;test;it/test;coverageReport")
+addCommandAlias(
+  "precommit",
+  ";clean;scalafmtAll;it / scalafmtAll;scalafmtSbt;coverage;Test / test;coverageReport;it / Test / test;coverageReport"
+)
 
 lazy val testSettings: Seq[Def.Setting[?]] = Seq(
   fork := true
