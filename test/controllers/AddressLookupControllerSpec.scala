@@ -98,6 +98,24 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
       }
     }
 
+    "return a single address with multiple lines, a separate town, and a GB country" in {
+      running(fakeApplication()) {
+        val result = route(app, addressLookupRequest(lookupJson("ZZ33 3ZZ"))).get
+
+        status(result) mustBe OK
+
+        val json = addressLookupArray(result)
+
+        json.size mustBe 1
+        (json.head \ "address" \ "lines").as[Seq[String]] mustBe
+          Seq("Flat 2", "12 Test Road", "Test Estate")
+        (json.head \ "address" \ "town").as[String] mustBe "Test Town"
+        (json.head \ "address" \ "postcode").as[String] mustBe "ZZ33 3ZZ"
+        (json.head \ "address" \ "country" \ "code").as[String] mustBe "GB"
+        (json.head \ "address" \ "country" \ "name").as[String] mustBe "United Kingdom"
+      }
+    }
+
     "return only matching address records when filter matches one address line" in {
       running(fakeApplication()) {
         val result = route(app, addressLookupRequest(lookupJson("ZZ22 2ZZ", Some("10")))).get

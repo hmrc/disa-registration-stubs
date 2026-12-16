@@ -68,6 +68,18 @@ class AddressLookupController @Inject() (
           )
         )
 
+      case "ZZ33 3ZZ" =>
+        logger.info("Returning stubbed address lookup response with a multi-line address")
+        Seq(
+          addressRecord(
+            id = "990091234514",
+            uprn = 990091234514L,
+            addressLines = List("Flat 2", "12 Test Road", "Test Estate"),
+            town = "Test Town",
+            postcode = "ZZ33 3ZZ"
+          )
+        )
+
       case _ =>
         logger.info(s"Returning default empty address lookup response for postcode: ${request.body.postcode.toString}")
         Seq.empty
