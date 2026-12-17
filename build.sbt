@@ -1,5 +1,6 @@
 ThisBuild / majorVersion := 0
 ThisBuild / scalaVersion := "3.3.5"
+ThisBuild / scalacOptions += "-Wconf:msg=Flag.*repeatedly:s"
 
 lazy val microservice = Project("disa-registration-stubs", file("."))
   .enablePlugins(play.sbt.PlayScala, SbtDistributablesPlugin)
@@ -20,7 +21,9 @@ addCommandAlias(
 )
 
 lazy val testSettings: Seq[Def.Setting[?]] = Seq(
-  fork := true
+  fork := true,
+  javaOptions += "-Dlogger.resource=logback-test.xml",
+  classLoaderLayeringStrategy := ClassLoaderLayeringStrategy.Flat
 )
 
 lazy val it =
