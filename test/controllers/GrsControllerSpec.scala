@@ -19,7 +19,7 @@ package controllers
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.matchers.must.Matchers.mustBe
-import play.api.libs.json.{JsObject, JsValue, Json}
+import play.api.libs.json.*
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.auth.core.*
@@ -28,6 +28,41 @@ import utils.BaseUnitSpec
 import scala.concurrent.Future
 
 class GrsControllerSpec extends BaseUnitSpec {
+
+  private val businessVerificationKey                     = "businessVerification"
+  private val companyProfileKey                           = "companyProfile"
+  private val createGeneralPartnershipJourneyUrl          =
+    "/partnership-identification/api/general-partnership-journey"
+  private val createLimitedCompanyJourneyUrl              =
+    "/incorporated-entity-identification/api/limited-company-journey"
+  private val createLimitedLiabilityPartnershipJourneyUrl =
+    "/partnership-identification/api/limited-liability-partnership-journey"
+  private val createLimitedPartnershipJourneyUrl          =
+    "/partnership-identification/api/limited-partnership-journey"
+  private val createRegisteredSocietyJourneyUrl           =
+    "/incorporated-entity-identification/api/registered-society-journey"
+  private val createScottishLimitedPartnershipJourneyUrl  =
+    "/partnership-identification/api/scottish-limited-partnership-journey"
+  private val createScottishPartnershipJourneyUrl         =
+    "/partnership-identification/api/scottish-partnership-journey"
+  private val identifiersMatchKey                         = "identifiersMatch"
+  private lazy val invalidUrlsCreateJourneyJson: JsObject =
+    validCreateJourneyJson ++ Json.obj(
+      "continueUrl" -> "https://example.com/testUrl"
+    )
+  private val journeyStartUrlKey                          = "journeyStartUrl"
+  private val registrationKey                             = "registration"
+  private val registrationStatusKey                       = "registrationStatus"
+  private val unsanitisedCHROAddressKey                   = "unsanitisedCHROAddress"
+  private val validCreateJourneyJson: JsObject            = Json.obj(
+    "continueUrl"               -> "/testUrl",
+    "businessVerificationCheck" -> true,
+    "deskProServiceId"          -> "DeskProServiceId",
+    "signOutUrl"                -> "/testSignOutUrl",
+    "regime"                    -> "DISA",
+    "accessibilityUrl"          -> "/accessibility-statement/my-service"
+  )
+  private val verificationStatusKey                       = "verificationStatus"
 
   val registrationPrefix = "/register-for-manage-isas"
 
@@ -40,45 +75,10 @@ class GrsControllerSpec extends BaseUnitSpec {
   private def journeyRetrievalJson(result: Future[play.api.mvc.Result]): JsValue =
     contentAsJson(result)
 
-  private val validCreateJourneyJson: JsObject = Json.obj(
-    "continueUrl"               -> "/testUrl",
-    "businessVerificationCheck" -> true,
-    "deskProServiceId"          -> "DeskProServiceId",
-    "signOutUrl"                -> "/testSignOutUrl",
-    "regime"                    -> "DISA",
-    "accessibilityUrl"          -> "/accessibility-statement/my-service"
-  )
-
-  private val invalidUrlsCreateJourneyJson: JsObject =
-    validCreateJourneyJson ++ Json.obj(
-      "continueUrl" -> "https://example.com/testUrl"
-    )
-
   private def createJourneyRequest(url: String, json: JsValue = validCreateJourneyJson) =
     FakeRequest(POST, url)
       .withHeaders(CONTENT_TYPE -> "application/json")
       .withJsonBody(json)
-
-  private val createLimitedCompanyJourneyUrl =
-    "/incorporated-entity-identification/api/limited-company-journey"
-
-  private val createRegisteredSocietyJourneyUrl =
-    "/incorporated-entity-identification/api/registered-society-journey"
-
-  private val createGeneralPartnershipJourneyUrl =
-    "/partnership-identification/api/general-partnership-journey"
-
-  private val createScottishPartnershipJourneyUrl =
-    "/partnership-identification/api/scottish-partnership-journey"
-
-  private val createScottishLimitedPartnershipJourneyUrl =
-    "/partnership-identification/api/scottish-limited-partnership-journey"
-
-  private val createLimitedPartnershipJourneyUrl =
-    "/partnership-identification/api/limited-partnership-journey"
-
-  private val createLimitedLiabilityPartnershipJourneyUrl =
-    "/partnership-identification/api/limited-liability-partnership-journey"
 
   "GrsController.retrieveIncorporatedEntityJourneyData" should {
 
@@ -89,9 +89,9 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, incorporatedEntityJourneyRetrievalRequest("grs-retrieval-success")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "PASS"
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "PASS"
         (journeyRetrievalJson(result) \ "ctutr").as[String] mustBe "1234567890"
       }
     }
@@ -103,10 +103,10 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, incorporatedEntityJourneyRetrievalRequest("grs-retrieval-success-ct-enrolled")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "CT_ENROLLED"
-        (journeyRetrievalJson(result) \ "registration" \ "registeredBusinessPartnerId").as[String] mustBe "111111"
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "CT_ENROLLED"
+        (journeyRetrievalJson(result) \ registrationKey \ "registeredBusinessPartnerId").as[String] mustBe "111111"
       }
     }
 
@@ -117,10 +117,10 @@ class GrsControllerSpec extends BaseUnitSpec {
           route(app, incorporatedEntityJourneyRetrievalRequest("grs-retrieval-success-no-registered-address")).get
         status(result) mustBe OK
         val json   = journeyRetrievalJson(result)
-        (json \ "companyProfile" \ "companyName").as[String] mustBe "Test Ltd"
-        (json \ "companyProfile" \ "unsanitisedCHROAddress").toOption mustBe None
-        (json \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (json \ "businessVerification" \ "verificationStatus").as[String] mustBe "PASS"
+        (json \ companyProfileKey \ "companyName").as[String] mustBe "Test Ltd"
+        (json \ companyProfileKey \ unsanitisedCHROAddressKey).toOption mustBe None
+        (json \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (json \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "PASS"
       }
     }
 
@@ -131,11 +131,11 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, incorporatedEntityJourneyRetrievalRequest("grs-retrieval-bv-fail")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "FAIL"
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus")
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "FAIL"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey)
           .as[String] mustBe "REGISTRATION_NOT_CALLED"
-        (journeyRetrievalJson(result) \ "registration" \ "registeredBusinessPartnerId").toOption mustBe None
+        (journeyRetrievalJson(result) \ registrationKey \ "registeredBusinessPartnerId").toOption mustBe None
       }
     }
 
@@ -146,10 +146,10 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, incorporatedEntityJourneyRetrievalRequest("grs-retrieval-registration-failed")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "PASS"
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTRATION_FAILED"
-        (journeyRetrievalJson(result) \ "registration" \ "registeredBusinessPartnerId").toOption mustBe None
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "PASS"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTRATION_FAILED"
+        (journeyRetrievalJson(result) \ registrationKey \ "registeredBusinessPartnerId").toOption mustBe None
       }
     }
 
@@ -160,9 +160,10 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, incorporatedEntityJourneyRetrievalRequest("grs-retrieval-absent-utr")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe false
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "UNCHALLENGED"
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus")
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe false
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey)
+          .as[String] mustBe "UNCHALLENGED"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey)
           .as[String] mustBe "REGISTRATION_NOT_CALLED"
       }
     }
@@ -194,9 +195,9 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, incorporatedEntityJourneyRetrievalRequest("something-random")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "PASS"
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "PASS"
       }
     }
 
@@ -227,11 +228,11 @@ class GrsControllerSpec extends BaseUnitSpec {
         status(result) mustBe OK
         (journeyRetrievalJson(result) \ "sautr").as[String] mustBe "1234567890"
         (journeyRetrievalJson(result) \ "postcode").as[String] mustBe "AA11AA"
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (journeyRetrievalJson(result) \ "registration" \ "registeredBusinessPartnerId").as[String] mustBe "111111"
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "PASS"
-        (journeyRetrievalJson(result) \ "companyProfile").toOption mustBe None
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (journeyRetrievalJson(result) \ registrationKey \ "registeredBusinessPartnerId").as[String] mustBe "111111"
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "PASS"
+        (journeyRetrievalJson(result) \ companyProfileKey).toOption mustBe None
       }
     }
 
@@ -245,9 +246,9 @@ class GrsControllerSpec extends BaseUnitSpec {
         status(result) mustBe OK
         (journeyRetrievalJson(result) \ "sautr").as[String] mustBe "1234567890"
         (journeyRetrievalJson(result) \ "postcode").as[String] mustBe "AA11AA"
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "companyProfile" \ "companyNumber").as[String] mustBe "12345678"
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ companyProfileKey \ "companyNumber").as[String] mustBe "12345678"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
       }
     }
 
@@ -257,10 +258,10 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, partnershipJourneyRetrievalRequest("grs-retrieval-success-no-registered-address")).get
         status(result) mustBe OK
         val json   = journeyRetrievalJson(result)
-        (json \ "companyProfile" \ "companyName").as[String] mustBe "Test Ltd"
-        (json \ "companyProfile" \ "unsanitisedCHROAddress").toOption mustBe None
-        (json \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (json \ "businessVerification" \ "verificationStatus").as[String] mustBe "PASS"
+        (json \ companyProfileKey \ "companyName").as[String] mustBe "Test Ltd"
+        (json \ companyProfileKey \ unsanitisedCHROAddressKey).toOption mustBe None
+        (json \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (json \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "PASS"
       }
     }
 
@@ -271,9 +272,9 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, partnershipJourneyRetrievalRequest("grs-retrieval-bv-fail")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "FAIL"
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus")
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey).as[String] mustBe "FAIL"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey)
           .as[String] mustBe "REGISTRATION_NOT_CALLED"
       }
     }
@@ -285,9 +286,9 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, partnershipJourneyRetrievalRequest("grs-retrieval-registration-failed")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTRATION_FAILED"
-        (journeyRetrievalJson(result) \ "registration" \ "failures").as[Seq[JsObject]].size mustBe 2
-        (journeyRetrievalJson(result) \ "registration" \ "failures" \ 0 \ "code").as[String] mustBe "INVALID_PAYLOAD"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTRATION_FAILED"
+        (journeyRetrievalJson(result) \ registrationKey \ "failures").as[Seq[JsObject]].size mustBe 2
+        (journeyRetrievalJson(result) \ registrationKey \ "failures" \ 0 \ "code").as[String] mustBe "INVALID_PAYLOAD"
       }
     }
 
@@ -298,9 +299,10 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, partnershipJourneyRetrievalRequest("grs-retrieval-absent-utr")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe false
-        (journeyRetrievalJson(result) \ "businessVerification" \ "verificationStatus").as[String] mustBe "UNCHALLENGED"
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus")
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe false
+        (journeyRetrievalJson(result) \ businessVerificationKey \ verificationStatusKey)
+          .as[String] mustBe "UNCHALLENGED"
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey)
           .as[String] mustBe "REGISTRATION_NOT_CALLED"
       }
     }
@@ -332,9 +334,9 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, partnershipJourneyRetrievalRequest("something-random")).get
 
         status(result) mustBe OK
-        (journeyRetrievalJson(result) \ "identifiersMatch").as[Boolean] mustBe true
-        (journeyRetrievalJson(result) \ "registration" \ "registrationStatus").as[String] mustBe "REGISTERED"
-        (journeyRetrievalJson(result) \ "companyProfile").toOption mustBe None
+        (journeyRetrievalJson(result) \ identifiersMatchKey).as[Boolean] mustBe true
+        (journeyRetrievalJson(result) \ registrationKey \ registrationStatusKey).as[String] mustBe "REGISTERED"
+        (journeyRetrievalJson(result) \ companyProfileKey).toOption mustBe None
       }
     }
 
@@ -363,7 +365,7 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, createJourneyRequest(createLimitedCompanyJourneyUrl)).get
 
         status(result) mustBe CREATED
-        (journeyRetrievalJson(result) \ "journeyStartUrl").as[String] mustBe
+        (journeyRetrievalJson(result) \ journeyStartUrlKey).as[String] mustBe
           s"$registrationPrefix/incorporated-identity-callback?journeyId=grs-create-journey-success"
       }
     }
@@ -375,7 +377,7 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, createJourneyRequest(createLimitedCompanyJourneyUrl)).get
 
         status(result) mustBe CREATED
-        (journeyRetrievalJson(result) \ "journeyStartUrl").as[String] mustBe
+        (journeyRetrievalJson(result) \ journeyStartUrlKey).as[String] mustBe
           s"$registrationPrefix/incorporated-identity-callback?journeyId=grs-retrieval-bv-fail"
       }
     }
@@ -408,7 +410,7 @@ class GrsControllerSpec extends BaseUnitSpec {
 
         status(result) mustBe BAD_REQUEST
         (journeyRetrievalJson(result) \ "code").as[String] mustBe "INVALID_JSON"
-        (journeyRetrievalJson(result) \ "message").as[String] mustBe "Request body is invalid"
+        (journeyRetrievalJson(result) \ messageKey).as[String] mustBe "Request body is invalid"
       }
     }
 
@@ -489,7 +491,7 @@ class GrsControllerSpec extends BaseUnitSpec {
         val result = route(app, createJourneyRequest(createGeneralPartnershipJourneyUrl)).get
 
         status(result) mustBe CREATED
-        (journeyRetrievalJson(result) \ "journeyStartUrl").as[String] mustBe
+        (journeyRetrievalJson(result) \ journeyStartUrlKey).as[String] mustBe
           s"$registrationPrefix/incorporated-identity-callback?journeyId=grs-create-journey-success"
       }
     }

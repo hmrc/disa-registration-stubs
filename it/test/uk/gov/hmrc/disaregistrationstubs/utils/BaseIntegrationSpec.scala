@@ -26,7 +26,7 @@ import org.scalatestplus.play.guice.GuiceOneServerPerSuite
 import play.api.Application
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.ws.WSClient
-import utils.InjectorSupport
+import utils.{InjectorSupport, TestConstants}
 
 trait BaseIntegrationSpec
     extends AnyWordSpec
@@ -36,7 +36,8 @@ trait BaseIntegrationSpec
     with GuiceOneServerPerSuite
     with BeforeAndAfterAll
     with BeforeAndAfterEach
-    with InjectorSupport {
+    with InjectorSupport
+    with TestConstants {
 
   protected val wireMockServer = new WireMockServer(wireMockConfig().dynamicPort())
 

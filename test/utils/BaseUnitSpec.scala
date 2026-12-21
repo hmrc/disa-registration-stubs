@@ -46,7 +46,8 @@ abstract class BaseUnitSpec
     with MockitoSugar
     with DefaultAwaitTimeout
     with GuiceOneAppPerSuite
-    with InjectorSupport {
+    with InjectorSupport
+    with TestConstants {
 
   implicit val ec: ExecutionContext = scala.concurrent.ExecutionContext.Implicits.global
   implicit val hc: HeaderCarrier    = HeaderCarrier()
@@ -70,6 +71,6 @@ abstract class BaseUnitSpec
         any()
       )(any(), any())
     ).thenReturn(
-      credId.fold(Future.unit)(credId => Future.successful(Some(Credentials(credId, "GovernmentGateway"))))
+      credId.fold(Future.unit)(credId => Future.successful(Some(Credentials(credId, governmentGateway))))
     )
 }
