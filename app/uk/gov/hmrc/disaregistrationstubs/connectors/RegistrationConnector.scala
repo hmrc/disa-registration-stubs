@@ -21,10 +21,9 @@ import play.api.libs.json.Format.GenericFormat
 import play.api.libs.json.Json
 import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
 import uk.gov.hmrc.disaregistrationstubs.models.TaxEnrolmentCallbackRequest
+import uk.gov.hmrc.http.*
 import uk.gov.hmrc.http.HttpReadsInstances.readUnit
 import uk.gov.hmrc.http.client.HttpClientV2
-import uk.gov.hmrc.http.{HeaderCarrier, HttpErrorFunctions, UpstreamErrorResponse}
-import uk.gov.hmrc.http.StringContextOps
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}

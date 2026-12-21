@@ -25,7 +25,7 @@ import uk.gov.hmrc.auth.core.retrieve.v2.Retrievals
 import uk.gov.hmrc.disaregistrationstubs.connectors.RegistrationConnector
 import uk.gov.hmrc.disaregistrationstubs.controllers.TaxEnrolmentController.*
 import uk.gov.hmrc.disaregistrationstubs.helpers.TaxEnrolmentControllerHelper
-import uk.gov.hmrc.disaregistrationstubs.models.{TaxEnrollmentSubs, TaxEnrolmentCallbackRequest, TaxEnrolmentSubscriberRequest}
+import uk.gov.hmrc.disaregistrationstubs.models.*
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 

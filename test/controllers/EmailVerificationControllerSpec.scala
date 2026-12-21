@@ -17,7 +17,7 @@
 package controllers
 
 import org.scalatest.matchers.must.Matchers.mustBe
-import play.api.libs.json.{JsObject, JsValue, Json}
+import play.api.libs.json.*
 import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -71,8 +71,8 @@ class EmailVerificationControllerSpec extends BaseUnitSpec {
 
         val json = responseJson(result)
 
-        (json \ "status").as[String] mustBe "CODE_SENT"
-        (json \ "message").as[String] mustBe "Email containing verification code has been sent"
+        (json \ statusKey).as[String] mustBe "CODE_SENT"
+        (json \ messageKey).as[String] mustBe "Email containing verification code has been sent"
       }
     }
 
@@ -84,7 +84,7 @@ class EmailVerificationControllerSpec extends BaseUnitSpec {
 
         val json = responseJson(result)
 
-        (json \ "status").as[String] mustBe "CODE_NOT_SENT"
+        (json \ statusKey).as[String] mustBe "CODE_NOT_SENT"
       }
     }
 
@@ -121,8 +121,8 @@ class EmailVerificationControllerSpec extends BaseUnitSpec {
 
         val json = responseJson(result)
 
-        (json \ "status").as[String] mustBe "CODE_VERIFIED"
-        (json \ "message").as[String] mustBe
+        (json \ statusKey).as[String] mustBe "CODE_VERIFIED"
+        (json \ messageKey).as[String] mustBe
           "The verification code for the email verified successfully"
       }
     }
@@ -136,8 +136,8 @@ class EmailVerificationControllerSpec extends BaseUnitSpec {
 
         val json = responseJson(result)
 
-        (json \ "status").as[String] mustBe "CODE_NOT_VALIDATED"
-        (json \ "message").isDefined mustBe false
+        (json \ statusKey).as[String] mustBe "CODE_NOT_VALIDATED"
+        (json \ messageKey).isDefined mustBe false
       }
     }
 
@@ -150,8 +150,8 @@ class EmailVerificationControllerSpec extends BaseUnitSpec {
 
         val json = responseJson(result)
 
-        (json \ "status").as[String] mustBe "CODE_NOT_FOUND"
-        (json \ "message").as[String] mustBe "Verification code not found"
+        (json \ statusKey).as[String] mustBe "CODE_NOT_FOUND"
+        (json \ messageKey).as[String] mustBe "Verification code not found"
       }
     }
 
@@ -173,8 +173,8 @@ class EmailVerificationControllerSpec extends BaseUnitSpec {
 
         val json = responseJson(result)
 
-        (json \ "status").as[String] mustBe "CODE_NOT_VALIDATED"
-        (json \ "message").as[String] mustBe "Invalid verification code"
+        (json \ statusKey).as[String] mustBe "CODE_NOT_VALIDATED"
+        (json \ messageKey).as[String] mustBe "Invalid verification code"
       }
     }
 

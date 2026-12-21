@@ -17,11 +17,11 @@
 package uk.gov.hmrc.disaregistrationstubs.controllers
 
 import play.api.Logging
-import play.api.libs.json.{JsArray, JsObject, Json}
-import play.api.mvc.{Action, AnyContent, ControllerComponents, RequestHeader, Result}
+import play.api.libs.json.*
+import play.api.mvc.*
 import uk.gov.hmrc.auth.core.retrieve.Credentials
 import uk.gov.hmrc.auth.core.retrieve.v2.Retrievals.credentials
-import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisationException, AuthorisedFunctions}
+import uk.gov.hmrc.auth.core.*
 import uk.gov.hmrc.disaregistrationstubs.config.AppConfig
 import uk.gov.hmrc.disaregistrationstubs.models.GrsCreateJourneyRequest
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController

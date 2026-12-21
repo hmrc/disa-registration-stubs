@@ -14,15 +14,14 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.disaregistrationstubs.utils
+package utils
 
-import play.api.libs.json.{JsArray, JsObject}
-
-trait Utils {
-
-  def stripFields(json: JsArray, fields: String*): JsArray =
-    JsArray(json.value.map { item =>
-      fields.foldLeft(item.as[JsObject])(_ - _)
-    })
-
+trait TestConstants {
+  protected val disaEnrolment                = "HMRC-DISA-ORG"
+  protected val errorKey                     = "error"
+  protected val governmentGateway            = "GovernmentGateway"
+  protected val invalidRequestPayloadMessage = "Invalid request payload"
+  protected val messageKey                   = "message"
+  protected val statusKey                    = "status"
+  protected val taxEnrolmentErrorMessage     = "error message"
 }

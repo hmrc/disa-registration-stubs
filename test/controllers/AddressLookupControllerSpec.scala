@@ -17,7 +17,7 @@
 package controllers
 
 import org.scalatest.matchers.must.Matchers.mustBe
-import play.api.libs.json.{JsObject, JsValue, Json}
+import play.api.libs.json.*
 import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -27,7 +27,17 @@ import scala.concurrent.Future
 
 class AddressLookupControllerSpec extends BaseUnitSpec {
 
-  private val addressLookupUrl = "/address-lookup/lookup"
+  private val addressKey                     = "address"
+  private val addressLookupMultilinePostcode = "ZZ33 3ZZ"
+  private val addressLookupMultiplePostcode  = "ZZ22 2ZZ"
+  private val addressLookupNoResultsPostcode = "ZZ00 1ZZ"
+  private val addressLookupSinglePostcode    = "ZZ11 1ZZ"
+  private val addressLookupUnknownPostcode   = "AA1 1ZZ"
+  private val addressLookupUrl               = "/address-lookup/lookup"
+  private val countryKey                     = "country"
+  private val linesKey                       = "lines"
+  private val postcodeKey                    = "postcode"
+  private val townKey                        = "town"
 
   private def addressLookupRequest(json: JsValue) =
     FakeRequest(POST, addressLookupUrl)
@@ -43,14 +53,14 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
     addressLookupJson(result).as[Seq[JsValue]]
 
   private def lookupJson(postcode: String, filter: Option[String] = None): JsObject =
-    Json.obj("postcode" -> postcode) ++
+    Json.obj(postcodeKey -> postcode) ++
       filter.map(value => Json.obj("filter" -> value)).getOrElse(Json.obj())
 
   "AddressLookupController.lookup" should {
 
     "return 200 with an empty array when postcode maps to no results" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ00 1ZZ"))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupNoResultsPostcode))).get
 
         status(result) mustBe OK
         addressLookupArray(result) mustBe Seq.empty
@@ -59,7 +69,7 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
 
     "return 200 with a single address record when postcode maps to single result" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ11 1ZZ"))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupSinglePostcode))).get
 
         status(result) mustBe OK
 
@@ -68,11 +78,11 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
         json.size mustBe 1
         (json.head \ "id").as[String] mustBe "990091234512"
         (json.head \ "uprn").as[Long] mustBe 990091234512L
-        (json.head \ "address" \ "lines").as[Seq[String]] mustBe Seq("10 Test Street")
-        (json.head \ "address" \ "town").as[String] mustBe "Test town"
-        (json.head \ "address" \ "postcode").as[String] mustBe "ZZ11 1ZZ"
-        (json.head \ "address" \ "country" \ "code").as[String] mustBe "GB"
-        (json.head \ "address" \ "country" \ "name").as[String] mustBe "United Kingdom"
+        (json.head \ addressKey \ linesKey).as[Seq[String]] mustBe Seq("10 Test Street")
+        (json.head \ addressKey \ townKey).as[String] mustBe "Test town"
+        (json.head \ addressKey \ postcodeKey).as[String] mustBe addressLookupSinglePostcode
+        (json.head \ addressKey \ countryKey \ "code").as[String] mustBe "GB"
+        (json.head \ addressKey \ countryKey \ "name").as[String] mustBe "United Kingdom"
         (json.head \ "language").as[String] mustBe "en"
         (json.head \ "localCustodian" \ "code").as[Int] mustBe 121
         (json.head \ "localCustodian" \ "name").as[String] mustBe "NORTH SOMERSET"
@@ -81,7 +91,7 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
 
     "return 200 with multiple address records when postcode maps to multiple results" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ22 2ZZ"))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupMultiplePostcode))).get
 
         status(result) mustBe OK
 
@@ -89,36 +99,36 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
 
         json.size mustBe 2
         (json.head \ "id").as[String] mustBe "990091234512"
-        (json.head \ "address" \ "lines").as[Seq[String]] mustBe Seq("10 Test Street")
-        (json.head \ "address" \ "postcode").as[String] mustBe "ZZ22 2ZZ"
+        (json.head \ addressKey \ linesKey).as[Seq[String]] mustBe Seq("10 Test Street")
+        (json.head \ addressKey \ postcodeKey).as[String] mustBe addressLookupMultiplePostcode
 
         (json(1) \ "id").as[String] mustBe "990091234513"
-        (json(1) \ "address" \ "lines").as[Seq[String]] mustBe Seq("11 Test Street")
-        (json(1) \ "address" \ "postcode").as[String] mustBe "ZZ22 2ZZ"
+        (json(1) \ addressKey \ linesKey).as[Seq[String]] mustBe Seq("11 Test Street")
+        (json(1) \ addressKey \ postcodeKey).as[String] mustBe addressLookupMultiplePostcode
       }
     }
 
     "return a single address with multiple lines, a separate town, and a GB country" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ33 3ZZ"))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupMultilinePostcode))).get
 
         status(result) mustBe OK
 
         val json = addressLookupArray(result)
 
         json.size mustBe 1
-        (json.head \ "address" \ "lines").as[Seq[String]] mustBe
+        (json.head \ addressKey \ linesKey).as[Seq[String]] mustBe
           Seq("Flat 2", "12 Test Road", "Test Estate")
-        (json.head \ "address" \ "town").as[String] mustBe "Test Town"
-        (json.head \ "address" \ "postcode").as[String] mustBe "ZZ33 3ZZ"
-        (json.head \ "address" \ "country" \ "code").as[String] mustBe "GB"
-        (json.head \ "address" \ "country" \ "name").as[String] mustBe "United Kingdom"
+        (json.head \ addressKey \ townKey).as[String] mustBe "Test Town"
+        (json.head \ addressKey \ postcodeKey).as[String] mustBe addressLookupMultilinePostcode
+        (json.head \ addressKey \ countryKey \ "code").as[String] mustBe "GB"
+        (json.head \ addressKey \ countryKey \ "name").as[String] mustBe "United Kingdom"
       }
     }
 
     "return only matching address records when filter matches one address line" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ22 2ZZ", Some("10")))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupMultiplePostcode, Some("10")))).get
 
         status(result) mustBe OK
 
@@ -126,27 +136,28 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
 
         json.size mustBe 1
         (json.head \ "id").as[String] mustBe "990091234512"
-        (json.head \ "address" \ "lines").as[Seq[String]] mustBe Seq("10 Test Street")
+        (json.head \ addressKey \ linesKey).as[Seq[String]] mustBe Seq("10 Test Street")
       }
     }
 
     "return all matching address records when filter matches multiple address lines" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ22 2ZZ", Some("Test Street")))).get
+        val result =
+          route(app, addressLookupRequest(lookupJson(addressLookupMultiplePostcode, Some("Test Street")))).get
 
         status(result) mustBe OK
 
         val json = addressLookupArray(result)
 
         json.size mustBe 2
-        (json.head \ "address" \ "lines").as[Seq[String]] mustBe Seq("10 Test Street")
-        (json(1) \ "address" \ "lines").as[Seq[String]] mustBe Seq("11 Test Street")
+        (json.head \ addressKey \ linesKey).as[Seq[String]] mustBe Seq("10 Test Street")
+        (json(1) \ addressKey \ linesKey).as[Seq[String]] mustBe Seq("11 Test Street")
       }
     }
 
     "return an empty array when filter does not match any address lines" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("ZZ22 2ZZ", Some("No Match")))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupMultiplePostcode, Some("No Match")))).get
 
         status(result) mustBe OK
         addressLookupArray(result) mustBe Seq.empty
@@ -155,7 +166,7 @@ class AddressLookupControllerSpec extends BaseUnitSpec {
 
     "default to an empty array for an unknown postcode" in {
       running(fakeApplication()) {
-        val result = route(app, addressLookupRequest(lookupJson("AA1 1ZZ"))).get
+        val result = route(app, addressLookupRequest(lookupJson(addressLookupUnknownPostcode))).get
 
         status(result) mustBe OK
         addressLookupArray(result) mustBe Seq.empty

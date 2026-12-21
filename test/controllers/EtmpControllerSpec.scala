@@ -28,6 +28,8 @@ import utils.BaseUnitSpec
 
 class EtmpControllerSpec extends BaseUnitSpec {
 
+  private val downstreamEtmpErrorMessage = "Downstream error from ETMP stub"
+
   "EtmpController.submitEnrolment" should {
 
     "must return 200 with EnrolmentSubmissionResponse when request is valid and fcaNumber is not '0000000'" in {
@@ -76,7 +78,7 @@ class EtmpControllerSpec extends BaseUnitSpec {
 
         status(result) mustBe BAD_REQUEST
         contentType(result) mustBe Some("application/json")
-        (contentAsJson(result) \ "error").as[String] mustBe "Invalid request payload"
+        (contentAsJson(result) \ errorKey).as[String] mustBe invalidRequestPayloadMessage
       }
     }
 
@@ -100,7 +102,7 @@ class EtmpControllerSpec extends BaseUnitSpec {
 
         status(result) mustBe BAD_GATEWAY
         contentType(result) mustBe Some("application/json")
-        (contentAsJson(result) \ "error").as[String] mustBe "Downstream error from ETMP stub"
+        (contentAsJson(result) \ errorKey).as[String] mustBe downstreamEtmpErrorMessage
       }
     }
 
@@ -117,7 +119,7 @@ class EtmpControllerSpec extends BaseUnitSpec {
 
         status(result) mustBe BAD_REQUEST
         contentType(result) mustBe Some("application/json")
-        (contentAsJson(result) \ "error").as[String] mustBe "Invalid request payload"
+        (contentAsJson(result) \ errorKey).as[String] mustBe invalidRequestPayloadMessage
       }
     }
   }

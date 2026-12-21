@@ -26,31 +26,25 @@ import uk.gov.hmrc.disaregistrationstubs.models.TaxEnrolmentCallbackRequest
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.BaseUnitSpec
 
+import java.util.UUID
 import scala.concurrent.Future
 
 class TaxEnrolmentControllerSpec extends BaseUnitSpec {
 
-  private val subscriptionId = "subscription-id-123"
-
-  private val callbackUrl =
+  private val callbackUrl     =
     "http://localhost:1201/disa-registration/callback/subscriptions"
-
+  private val subscriptionId  = UUID.randomUUID().toString
   private val subscriptionUrl =
     s"http://tax-enrolments.service/tax-enrolments/subscriptions/$subscriptionId"
-
-  private val validBody = Json.parse(
-    s"""
-       |{
-       |  "serviceName": "HMRC-DISA-ORG",
-       |  "callback": "$callbackUrl",
-       |  "etmpId": "62724841-c368-4645-b755-839e19d2af39"
-       |}
-       |""".stripMargin
+  private val validBody       = Json.obj(
+    "serviceName" -> disaEnrolment,
+    "callback"    -> callbackUrl,
+    "etmpId"      -> UUID.randomUUID().toString
   )
 
   private def request(body: JsValue) =
     FakeRequest(PUT, s"/tax-enrolments/subscriptions/$subscriptionId/subscriber")
-      .withHeaders("Content-Type" -> "application/json")
+      .withHeaders(CONTENT_TYPE -> JSON)
       .withBody(body)
 
   private def mockCallbackSuccess(): Unit =
@@ -139,7 +133,7 @@ class TaxEnrolmentControllerSpec extends BaseUnitSpec {
             TaxEnrolmentCallbackRequest(
               url = subscriptionUrl,
               state = "ERROR",
-              errorResponse = Some("error message")
+              errorResponse = Some(taxEnrolmentErrorMessage)
             )
           )
         )(any[HeaderCarrier])
